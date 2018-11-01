@@ -1,7 +1,7 @@
 import React,{ Component, Fragment } from 'react';
 import { scaleBand, scaleLinear, scaleOrdinal } from 'd3-scale';
 import { max } from 'd3-array';
-import Axes from './Axes'
+import Axis from './Axis'
 import Bars from './Bars'
 import Legend from './Legend'
 
@@ -9,8 +9,8 @@ class BarChart extends Component {
 
   constructor() {
     super()
-    this.xScale = scaleBand()
-    this.yScale = scaleLinear()
+    this.xscale = scaleBand()
+    this.yscale = scaleLinear()
     this.colorScale = scaleOrdinal()
   }
 
@@ -18,20 +18,19 @@ class BarChart extends Component {
     
     const data = this.props.qualData
     const raceData = this.props.raceData
-
     const wrapper = { width: this.props.width, height: this.props.height }
     const legendSpace = { width: 200, height: 400 }
     const axisSpace = { width: 30, height: 30 }
-    const margins = { top: 20, right: 20, bottom: 30, left: 30 }
+    const margins = { top: 20, right: 20, bottom: 20, left: 30 }
     const svgDimensions = { width: wrapper.width - legendSpace.width - axisSpace.width - margins.left - margins.right, 
                             height: wrapper.height - axisSpace.height - margins.top - margins.bottom}
 
-    const xScale = this.xScale
-                    .padding(0.1)
-                    .domain(data.map(d => d.driverRef))
-                    .range([margins.left, svgDimensions.width])
-  
-    const yScale = this.yScale
+    const xScale = this.xscale
+                      .padding(0.1)
+                      .domain(data.map(d => d.driverRef))
+                      .range([margins.left, svgDimensions.width])
+
+    const yScale = this.yscale
                     .domain([0, max(data, d => d.position)])
                     .range([svgDimensions.height, margins.top])
 
@@ -57,18 +56,28 @@ class BarChart extends Component {
       textTransform: 'uppercase'
     } 
 
+    const yProps = {
+      orient: 'Left',
+      scale: yScale,
+      translate: `translate(${margins.left}, 0)`,
+      tickSizeOuter: 6,
+      tickPadding: 10
+    }
+
+    console.log(data)
+    console.log(raceData)
+
     return (
       <svg width={wrapper.width} height={wrapper.height}>
         <g transform={"translate(" + (axisSpace.width + margins.left) + "," + (margins.top) + ")"}>
-          <Axes
-            scales={{ xScale, yScale }}
-            margins={margins}
-          />
+          <Axis {...yProps} />
           <Bars
             scales={{ xScale, yScale, colorScale}}
             data={data}
             raceData={raceData}
             svgDimensions={svgDimensions}
+            margins={margins}
+            axisSpace={axisSpace}
           />
           <text 
             style={textStyle}
@@ -77,7 +86,7 @@ class BarChart extends Component {
           </text>
           <text 
             style={textStyle}
-            transform={"translate(" + (svgDimensions.width/2 - axisSpace.width - margins.left) + "," + (svgDimensions.height + margins.top + axisSpace.height) + ")"}>
+            transform={"translate(" + (svgDimensions.width/2 - axisSpace.width - margins.left) + "," + (svgDimensions.height + axisSpace.height + margins.top) + ")"}>
             Race Finish Position
           </text>
         </g>
